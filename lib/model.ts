@@ -23,7 +23,7 @@
 // with the category's 25th and 75th percentile ratios: it shows how wide the comps
 // disagree, because a single number would pretend a precision the data does not have.
 //
-// The same arithmetic is re-run, leave-one-out, on the 129 trading protocols to check
+// The same arithmetic is re-run, leave-one-out, on the 128 trading protocols to check
 // the fit: the check is reported in the dashboard, not hidden, because a model that
 // will not show its own error is not a model.
 
