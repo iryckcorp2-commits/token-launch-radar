@@ -4,23 +4,19 @@
 [![rank](https://make.fun/badge/token-radar-01/iryckcorp2-commits/token-launch-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/iryckcorp2-commits/token-launch-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-A token launch radar over a sealed snapshot of every protocol DefiLlama tracks (14 Nov 2026, 758 protocols). It finds the protocols that still record no token and are not a wrapped or staked product of one that trades, ranks them by implied launch value, and hands in a dashboard with the board, a detail view per protocol, and a concrete farm plan for each.
+Token Launch Radar: a web dashboard that ranks pre-token protocols by what their launch would be worth, each with the steps to farm it. It reads a sealed snapshot of every protocol DefiLlama tracks, prices each one from the snapshot's own figures, and shows the board, a detail view for every protocol and the steps to farm it.
 
-The board holds 198 rows: the 40-protocol watchlist in full, plus 158 early rows at any TVL held to the same exclusion rule. Implied value is TVL times a category multiple fitted from the snapshot's own trading protocols (median market-cap / TVL per category, at least 5 comps, shrunk toward the global median, winsorized 0.05x to 1.0x), times a seven-day growth factor and a maturity factor for how long the protocol has run with no token. The top of the board is Steakhouse Financial at $494.3M implied, then Sentora Curator ($484.1M), Gauntlet ($294.4M), Veda ($279.8M) and USDD ($193.1M); the board totals $3.84B of implied value. Every row carries a P25-P75 range, a FARM / WATCH / SKIP verdict from its value and its seven-day move, and a six-step farm plan with capital, gas and hold time. The model was checked leave-one-out on the 128 trading protocols (median error 92.5%, within 2x for 23.4%), against a flat 0.25x baseline (88.6%, 29.7%): TVL alone predicts market cap only loosely, and the category multiples earn their keep by fixing systematic bias, not by pretending to a price.
+## How it works
+
+The model (radar-2) is calibrated from the snapshot itself: for each category, the median market-cap/TVL of the protocols in it whose token already trades, shrunk toward the global median (k = 3) and winsorized to [0.05, 1.0]. Implied value is TVL x category multiple x a growth multiplier (seven-day TVL change, clamped to -50%..+100%) x a maturity multiplier (age with no token, up to 3 years). A P25-P75 band rides beside every point estimate, from the same category quartiles. Verdicts follow from implied value and momentum: FARM, WATCH or SKIP. The board covers the whole 40-protocol watchlist plus every other rankable pre-token protocol, at any TVL. Live-token protocols are set aside with their market caps shown, and they are the comparables the model is priced from. The Method tab shows the comparables by category and an honest leave-one-out backtest.
 
 ## Run it
 
 ```sh
-node main.ts
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 ```
 
-The program reads `/input/snapshot.json` and writes `/output/board.json`, `/output/data.js`, the dashboard, the screenshots and `/output/dossier.json`. It uses only the Node.js 22 standard library, needs no network, and two runs produce byte-identical files (verified). For a local run against a snapshot file:
-
-```sh
-MAKEFUN_OUTPUT_DIR=out node main.ts --input path/to/snapshot.json
-```
-
-The dashboard is static: open `dashboard/index.html` beside `data.js` (or serve the output directory). It is sortable and filterable, has a detail view per protocol that recomputes the implied value from the snapshot figures and checks it against `board.json`, a live-token view of the 24 set-aside protocols, and a Method tab with the calibration table, the out-of-sample check and the exclusion rule.
+Requires Node.js 22.18 or later. The program reads the snapshot, writes `board.json` and `data.js`, copies `dashboard/` and `screenshots/`, and writes `dossier.json` last. Open `out/dashboard/index.html` in a browser; it renders with no network.
 
 ---
 
